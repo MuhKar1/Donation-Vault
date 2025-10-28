@@ -1,0 +1,632 @@
+{
+  "address": "4xeMhazos4jUzjGcBZBH7Ms2bJWvexJnZWoBsXeTU6ZH",
+  "metadata": {
+    "name": "vault",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Created with Anchor"
+  },
+  "docs": [
+    "Donation Vault Program",
+    "A secure vault that allows users to deposit SOL and only the owner can withdraw",
+    "This is like a digital safe where anyone can put money in, but only the owner can take money out"
+  ],
+  "instructions": [
+    {
+      "name": "close_vault",
+      "docs": [
+        "Close vault and reclaim rent",
+        "Only the vault owner can close the vault",
+        "All remaining SOL (including rent) is transferred to the owner"
+      ],
+      "discriminator": [
+        141,
+        103,
+        17,
+        126,
+        72,
+        75,
+        29,
+        29
+      ],
+      "accounts": [
+        {
+          "name": "vault_account",
+          "docs": [
+            "The vault account being closed"
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault_account.owner",
+                "account": "VaultAccount"
+              }
+            ]
+          }
+        },
+        {
+          "name": "owner",
+          "docs": [
+            "The vault owner (must sign and receives the rent)"
+          ],
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "vault_account"
+          ]
+        },
+        {
+          "name": "system_program",
+          "docs": [
+            "The system program (handles SOL transfers)"
+          ],
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "deposit",
+      "docs": [
+        "Deposit SOL into the vault",
+        "Any user can deposit SOL (no permission required)",
+        "This transfers SOL from the depositor's wallet to the vault"
+      ],
+      "discriminator": [
+        242,
+        35,
+        198,
+        137,
+        82,
+        225,
+        242,
+        182
+      ],
+      "accounts": [
+        {
+          "name": "vault_account",
+          "docs": [
+            "The vault account (must exist and be valid)"
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault_account.owner",
+                "account": "VaultAccount"
+              }
+            ]
+          }
+        },
+        {
+          "name": "depositor",
+          "docs": [
+            "The person making the deposit (must sign)"
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "docs": [
+            "The system program (handles SOL transfers)"
+          ],
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "get_vault_info",
+      "docs": [
+        "Get vault info (view function)",
+        "Anyone can call this to see the vault's current state",
+        "This doesn't change any data, just reads and displays information"
+      ],
+      "discriminator": [
+        38,
+        82,
+        205,
+        68,
+        179,
+        76,
+        219,
+        19
+      ],
+      "accounts": [
+        {
+          "name": "vault_account",
+          "docs": [
+            "The vault account (read-only)"
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault_account.owner",
+                "account": "VaultAccount"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "initialize_vault",
+      "docs": [
+        "Initialize a new donation vault",
+        "Only the vault owner can call this function",
+        "This creates the vault account and sets up the initial state"
+      ],
+      "discriminator": [
+        48,
+        191,
+        163,
+        44,
+        71,
+        129,
+        63,
+        164
+      ],
+      "accounts": [
+        {
+          "name": "vault_account",
+          "docs": [
+            "The vault account being created",
+            "Uses Program Derived Address (PDA) for deterministic address",
+            "Seeds: [\"vault\", owner_address] - this makes the address predictable"
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ]
+          }
+        },
+        {
+          "name": "owner",
+          "docs": [
+            "The person creating the vault (must sign the transaction)"
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "docs": [
+            "The system program (required for creating new accounts)"
+          ],
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "toggle_pause",
+      "docs": [
+        "Emergency pause/unpause the vault",
+        "Only the vault owner can call this",
+        "When paused, deposits and withdrawals are blocked (security feature)"
+      ],
+      "discriminator": [
+        238,
+        237,
+        206,
+        27,
+        255,
+        95,
+        123,
+        229
+      ],
+      "accounts": [
+        {
+          "name": "vault_account",
+          "docs": [
+            "The vault account"
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault_account.owner",
+                "account": "VaultAccount"
+              }
+            ]
+          }
+        },
+        {
+          "name": "owner",
+          "docs": [
+            "The vault owner (must sign)"
+          ],
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "vault_account"
+          ]
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "withdraw",
+      "docs": [
+        "Withdraw SOL from the vault",
+        "Only the vault owner can withdraw (security feature)",
+        "This transfers SOL from the vault back to the owner's wallet"
+      ],
+      "discriminator": [
+        183,
+        18,
+        70,
+        156,
+        148,
+        109,
+        161,
+        34
+      ],
+      "accounts": [
+        {
+          "name": "vault_account",
+          "docs": [
+            "The vault account"
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "vault_account.owner",
+                "account": "VaultAccount"
+              }
+            ]
+          }
+        },
+        {
+          "name": "owner",
+          "docs": [
+            "The vault owner (must sign the transaction)"
+          ],
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "vault_account"
+          ]
+        },
+        {
+          "name": "system_program",
+          "docs": [
+            "The system program (handles SOL transfers)"
+          ],
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "VaultAccount",
+      "discriminator": [
+        230,
+        251,
+        241,
+        83,
+        139,
+        202,
+        93,
+        28
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "VaultDeposited",
+      "discriminator": [
+        59,
+        62,
+        43,
+        200,
+        220,
+        104,
+        100,
+        67
+      ]
+    },
+    {
+      "name": "VaultInitialized",
+      "discriminator": [
+        180,
+        43,
+        207,
+        2,
+        18,
+        71,
+        3,
+        75
+      ]
+    },
+    {
+      "name": "VaultPauseToggled",
+      "discriminator": [
+        109,
+        49,
+        24,
+        144,
+        110,
+        141,
+        82,
+        111
+      ]
+    },
+    {
+      "name": "VaultWithdrawn",
+      "discriminator": [
+        238,
+        9,
+        219,
+        172,
+        188,
+        77,
+        72,
+        104
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "Unauthorized",
+      "msg": "Unauthorized: Only the vault owner can perform this action"
+    },
+    {
+      "code": 6001,
+      "name": "InvalidAmount",
+      "msg": "Invalid amount: Amount must be greater than 0"
+    },
+    {
+      "code": 6002,
+      "name": "InsufficientFunds",
+      "msg": "Insufficient funds: Not enough SOL in the vault"
+    },
+    {
+      "code": 6003,
+      "name": "VaultPaused",
+      "msg": "Vault is paused: Operations are temporarily disabled"
+    },
+    {
+      "code": 6004,
+      "name": "MathOverflow",
+      "msg": "Math overflow: Calculation would exceed maximum value"
+    },
+    {
+      "code": 6005,
+      "name": "WithdrawalWouldMakeAccountNotRentExempt",
+      "msg": "Withdrawal would make account not rent-exempt: Not enough SOL to cover rent"
+    }
+  ],
+  "types": [
+    {
+      "name": "VaultAccount",
+      "docs": [
+        "Account structure for the donation vault",
+        "This defines what data is stored in the vault account on Solana"
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "docs": [
+              "The owner of the vault who can withdraw funds",
+              "Only this wallet address can withdraw SOL or change settings"
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "bump",
+            "docs": [
+              "PDA bump seed",
+              "A number used to make the vault's address unique and findable"
+            ],
+            "type": "u8"
+          },
+          {
+            "name": "total_deposited",
+            "docs": [
+              "Total amount deposited (for tracking purposes)",
+              "Running total of all SOL ever added to this vault"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "total_withdrawn",
+            "docs": [
+              "Total amount withdrawn (for tracking purposes)",
+              "Running total of all SOL ever removed from this vault"
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "is_paused",
+            "docs": [
+              "Emergency pause flag",
+              "When true, deposits and withdrawals are blocked"
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "created_at",
+            "docs": [
+              "Timestamp when vault was created",
+              "Unix timestamp (seconds since January 1, 1970)"
+            ],
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "VaultDeposited",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "depositor",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "total_deposited",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "VaultInitialized",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "created_at",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "VaultPauseToggled",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "is_paused",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "VaultWithdrawn",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "total_withdrawn",
+            "type": "u64"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    }
+  ]
+}

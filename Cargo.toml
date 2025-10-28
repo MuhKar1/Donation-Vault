@@ -1,0 +1,28 @@
+# Main Cargo Configuration for the Anchor Project
+# Cargo is Rust's package manager and build system
+
+[workspace]
+# List of Rust packages (crates) in this workspace
+members = [
+    "programs/*"  # Include all programs in the programs/ directory
+]
+# Dependency resolver version
+resolver = "2"
+
+# Release build optimizations
+[profile.release]
+# Check for integer overflow in release builds (security feature)
+overflow-checks = true
+# Link-time optimization for smaller, faster code
+lto = "fat"
+# Compile all code together for better optimization
+codegen-units = 1
+
+# Additional optimizations for build dependencies
+[profile.release.build-override]
+# Maximum optimization level
+opt-level = 3
+# Don't use incremental compilation for release builds
+incremental = false
+# Single codegen unit for build dependencies
+codegen-units = 1

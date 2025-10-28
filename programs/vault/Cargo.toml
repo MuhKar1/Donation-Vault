@@ -1,0 +1,48 @@
+# Configuration for the Vault Smart Contract Package
+# This defines how our Solana program (smart contract) is built
+
+[package]
+# Package name
+name = "vault"
+# Version number
+version = "0.1.0"
+# Description of what this package does
+description = "Created with Anchor"
+# Rust edition to use
+edition = "2021"
+
+[lib]
+# How to compile this library
+crate-type = ["cdylib", "lib"]  # cdylib for Solana programs, lib for testing
+# Library name
+name = "vault"
+
+[features]
+# Default features (none enabled by default)
+default = []
+# Cross-program invocation feature (for calling other programs)
+cpi = ["no-entrypoint"]
+# Don't include the standard program entry point
+no-entrypoint = []
+# Don't generate IDL (Interface Definition Language)
+no-idl = []
+# Don't log instruction names
+no-log-ix-name = []
+# Build IDL during compilation
+idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build"]
+# Enable debug features
+anchor-debug = []
+# Use custom heap allocation
+custom-heap = []
+# Use custom panic handling
+custom-panic = []
+
+[dependencies]
+# Anchor framework for Solana development
+anchor-lang = "0.32.1"
+# Anchor's SPL token utilities
+anchor-spl = "0.32.1"
+
+[lints.rust]
+# Warn about unexpected configuration flags
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }

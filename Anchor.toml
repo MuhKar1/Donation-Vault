@@ -1,0 +1,38 @@
+# Anchor Configuration File
+# This file tells Anchor how to build, deploy, and test our Solana program
+
+[toolchain]
+# Version of Anchor framework to use
+anchor_version = "0.32.1"
+# Package manager for JavaScript/TypeScript dependencies
+package_manager = "yarn"
+
+[features]
+# Enable dependency resolution
+resolution = true
+# Don't skip code linting during build
+skip-lint = false
+
+# Program IDs for different networks
+# These are the unique addresses where our program is deployed
+[programs.devnet]
+# Program ID on Solana's devnet (test network)
+vault = "4xeMhazos4jUzjGcBZBH7Ms2bJWvexJnZWoBsXeTU6ZH"
+
+[programs.localnet]
+# Same program ID for local development
+vault = "4xeMhazos4jUzjGcBZBH7Ms2bJWvexJnZWoBsXeTU6ZH"
+
+[registry]
+# Anchor's package registry URL
+url = "https://api.apr.dev"
+
+[provider]
+# Default Solana cluster to connect to
+cluster = "Devnet"
+# Path to wallet keypair for deployments
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+# Test command - runs our TypeScript tests
+test = "yarn run ts-mocha -p ./tsconfig.json -t 1000000 tests/vault-sol.ts"
