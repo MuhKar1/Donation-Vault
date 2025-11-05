@@ -68,12 +68,12 @@ const VaultInterface: FC = () => {
     return new Program(vaultIdl, provider);
   }, [vaultIdl, connection, publicKey, signTransaction, sendTransaction]);
 
-  // Calculate the vault's address based on the owner's public key
-  // This is a "Program Derived Address" - a special address owned by our program
-  const getVaultPDA = (owner: PublicKey) => {
+  // Calculate the global vault's address
+  // This creates one shared vault that anyone can donate to
+  const getVaultPDA = () => {
     if (!program) return null;
     const [vaultPDA] = PublicKey.findProgramAddressSync(
-      [Buffer.from('vault'), owner.toBuffer()], // Seeds for address calculation
+      [Buffer.from('vault')], // Fixed global seeds
       program.programId // Our program's unique ID
     );
     return vaultPDA;
@@ -82,10 +82,10 @@ const VaultInterface: FC = () => {
   // Check if a vault exists and get its current data
   // This function fetches vault information from the blockchain
   const checkVault = async () => {
-    if (!publicKey || !program) return;
+    if (!program) return; // Don't require wallet connection for checking vault
     try {
-      // Calculate the vault's address
-      const vaultPda = getVaultPDA(publicKey);
+      // Calculate the global vault's address
+      const vaultPda = getVaultPDA();
       if (!vaultPda) return;
       setVaultPDA(vaultPda);
       
@@ -110,13 +110,17 @@ const VaultInterface: FC = () => {
       }
     } catch (err) {
       console.error('Error checking vault:', err);
+      // If there's an error, assume vault doesn't exist
+      setVaultAccount(null);
+      setVaultBalance(0);
+      setLastUpdate('');
     }
   };
 
-  // Auto-refresh vault data every 5 seconds when wallet is connected
+  // Auto-refresh vault data every 5 seconds when program is loaded
   // This keeps the UI up-to-date with the latest blockchain state
   useEffect(() => {
-    if (publicKey && program) {
+    if (program) { // Only require program, not wallet connection
       checkVault(); // Check immediately
       // Set up automatic refresh every 5 seconds
       const interval = setInterval(() => {
@@ -125,7 +129,7 @@ const VaultInterface: FC = () => {
       // Clean up the interval when component unmounts or dependencies change
       return () => clearInterval(interval);
     }
-  }, [publicKey, program]);
+  }, [program]); // Depend on program instead of publicKey + program
 
   // Create a new donation vault
   // This function calls the smart contract to initialize a vault for the current user
@@ -135,16 +139,16 @@ const VaultInterface: FC = () => {
     setError(''); // Clear any previous errors
     setSuccess(''); // Clear any previous success messages
     try {
-      // Calculate where the vault will be created
-      const vaultPda = getVaultPDA(publicKey);
+      // Calculate the global vault address
+      const vaultPda = getVaultPDA();
       if (!vaultPda) return;
       
       // Call the smart contract's initializeVault function
       const signature = await program.methods
         .initializeVault() // No parameters needed
         .accounts({ // Tell the program which accounts to use
-          vaultAccount: vaultPda, // The new vault account
-          owner: publicKey, // The person creating the vault
+          vaultAccount: vaultPda, // The global vault account
+          owner: publicKey, // The person creating the vault (becomes owner)
           systemProgram: SystemProgram.programId, // Solana's system program
         })
         .rpc({ skipPreflight: false }); // Send the transaction
@@ -615,7 +619,7 @@ const VaultInterface: FC = () => {
         </div>
       ) : (
         <div style={styles.card}>
-          <h2 style={styles.title}>Your Vault</h2>
+          <h2 style={styles.title}>Global Donation Vault</h2>
 
           {/* Display error or success messages */}
           {error && <div style={styles.error}>❌ {error}</div>}
@@ -631,7 +635,7 @@ const VaultInterface: FC = () => {
                 lineHeight: '1.6',
                 textAlign: 'center' as const,
               }}>
-                You don't have a vault yet. Initialize one to start accepting SOL donations.
+                No donation vault exists yet. Initialize the global vault to start accepting SOL donations from anyone.
               </p>
               <div style={{
                 padding: '32px',
@@ -643,10 +647,10 @@ const VaultInterface: FC = () => {
               }}>
                 <div style={{ fontSize: '64px', marginBottom: '16px' }}>🏦</div>
                 <p style={{ color: '#1e40af', fontSize: '15px', fontWeight: '600', marginBottom: '8px' }}>
-                  Create Your Secure Donation Vault
+                  Create the Global Secure Donation Vault
                 </p>
                 <p style={{ color: '#64748b', fontSize: '14px' }}>
-                  A Program Derived Address (PDA) will be generated for your vault
+                  A shared Program Derived Address (PDA) vault that anyone can donate to
                 </p>
               </div>
               <button 

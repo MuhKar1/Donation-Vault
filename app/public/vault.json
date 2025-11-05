@@ -1,5 +1,5 @@
 {
-  "address": "4xeMhazos4jUzjGcBZBH7Ms2bJWvexJnZWoBsXeTU6ZH",
+  "address": "HvD2xwt43PWAopzo17QqQMX6uP7zmhUxu5QC5LA3fZQA",
   "metadata": {
     "name": "vault",
     "version": "0.1.0",
@@ -47,11 +47,6 @@
                   108,
                   116
                 ]
-              },
-              {
-                "kind": "account",
-                "path": "vault_account.owner",
-                "account": "VaultAccount"
               }
             ]
           }
@@ -112,11 +107,6 @@
                   108,
                   116
                 ]
-              },
-              {
-                "kind": "account",
-                "path": "vault_account.owner",
-                "account": "VaultAccount"
               }
             ]
           }
@@ -178,11 +168,6 @@
                   108,
                   116
                 ]
-              },
-              {
-                "kind": "account",
-                "path": "vault_account.owner",
-                "account": "VaultAccount"
               }
             ]
           }
@@ -213,7 +198,7 @@
           "docs": [
             "The vault account being created",
             "Uses Program Derived Address (PDA) for deterministic address",
-            "Seeds: [\"vault\", owner_address] - this makes the address predictable"
+            "Seeds: [\"vault\"] - this creates a single global vault"
           ],
           "writable": true,
           "pda": {
@@ -227,10 +212,6 @@
                   108,
                   116
                 ]
-              },
-              {
-                "kind": "account",
-                "path": "owner"
               }
             ]
           }
@@ -288,11 +269,6 @@
                   108,
                   116
                 ]
-              },
-              {
-                "kind": "account",
-                "path": "vault_account.owner",
-                "account": "VaultAccount"
               }
             ]
           }
@@ -346,11 +322,6 @@
                   108,
                   116
                 ]
-              },
-              {
-                "kind": "account",
-                "path": "vault_account.owner",
-                "account": "VaultAccount"
               }
             ]
           }

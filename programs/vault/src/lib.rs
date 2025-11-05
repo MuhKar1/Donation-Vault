@@ -4,7 +4,7 @@ use anchor_lang::solana_program::sysvar::rent::Rent;
 
 // This declares the unique address of our program on the Solana blockchain
 // Every Solana program needs a unique program ID - think of it like a street address
-declare_id!("4xeMhazos4jUzjGcBZBH7Ms2bJWvexJnZWoBsXeTU6ZH");
+declare_id!("HvD2xwt43PWAopzo17QqQMX6uP7zmhUxu5QC5LA3fZQA");
 
 /// Donation Vault Program
 /// A secure vault that allows users to deposit SOL and only the owner can withdraw
@@ -260,12 +260,12 @@ impl VaultAccount {
 pub struct InitializeVault<'info> {
     /// The vault account being created
     /// Uses Program Derived Address (PDA) for deterministic address
-    /// Seeds: ["vault", owner_address] - this makes the address predictable
+    /// Seeds: ["vault"] - this creates a single global vault
     #[account(
         init,                    // Create this account
         payer = owner,           // Owner pays for account creation
         space = 8 + VaultAccount::LEN,  // Account size (8 for discriminator + data)
-        seeds = [b"vault", owner.key().as_ref()],  // PDA seeds
+        seeds = [b"vault"],      // Fixed PDA seeds for global vault
         bump                      // Anchor calculates the bump automatically
     )]
     pub vault_account: Account<'info, VaultAccount>,
@@ -285,7 +285,7 @@ pub struct Deposit<'info> {
     /// The vault account (must exist and be valid)
     #[account(
         mut,  // Will be modified (total_deposited updated)
-        seeds = [b"vault", vault_account.owner.as_ref()],  // Verify it's the correct vault
+        seeds = [b"vault"],  // Global vault seeds
         bump = vault_account.bump  // Use stored bump for verification
     )]
     pub vault_account: Account<'info, VaultAccount>,
@@ -305,7 +305,7 @@ pub struct Withdraw<'info> {
     /// The vault account
     #[account(
         mut,  // Will be modified (total_withdrawn updated)
-        seeds = [b"vault", vault_account.owner.as_ref()],  // Verify correct vault
+        seeds = [b"vault"],  // Global vault seeds
         bump = vault_account.bump,  // Use stored bump
         has_one = owner @ VaultError::Unauthorized  // Only owner can withdraw
     )]
@@ -326,7 +326,7 @@ pub struct TogglePause<'info> {
     /// The vault account
     #[account(
         mut,  // Pause state will change
-        seeds = [b"vault", vault_account.owner.as_ref()],  // Verify correct vault
+        seeds = [b"vault"],  // Global vault seeds
         bump = vault_account.bump,  // Use stored bump
         has_one = owner @ VaultError::Unauthorized  // Only owner can toggle
     )]
@@ -344,7 +344,7 @@ pub struct CloseVault<'info> {
     /// The vault account being closed
     #[account(
         mut,
-        seeds = [b"vault", vault_account.owner.as_ref()],
+        seeds = [b"vault"],  // Global vault seeds
         bump = vault_account.bump,
         has_one = owner @ VaultError::Unauthorized,
         close = owner  // Close account and send remaining lamports to owner
@@ -365,7 +365,7 @@ pub struct CloseVault<'info> {
 pub struct GetVaultInfo<'info> {
     /// The vault account (read-only)
     #[account(
-        seeds = [b"vault", vault_account.owner.as_ref()],  // Verify correct vault
+        seeds = [b"vault"],  // Global vault seeds
         bump = vault_account.bump  // Use stored bump
     )]
     pub vault_account: Account<'info, VaultAccount>,

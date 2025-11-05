@@ -17,7 +17,7 @@ skip-lint = false
 # These are the unique addresses where our program is deployed
 [programs.devnet]
 # Program ID on Solana's devnet (test network)
-vault = "4xeMhazos4jUzjGcBZBH7Ms2bJWvexJnZWoBsXeTU6ZH"
+vault = "HvD2xwt43PWAopzo17QqQMX6uP7zmhUxu5QC5LA3fZQA"
 
 [programs.localnet]
 # Same program ID for local development
