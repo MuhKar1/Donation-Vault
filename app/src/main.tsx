@@ -1,6 +1,9 @@
 // Main entry point for the React application
 // This file starts the entire frontend app
 
+import { Buffer } from 'buffer';
+(window as any).Buffer = Buffer;
+
 import React from 'react'; // React library for building user interfaces
 import ReactDOM from 'react-dom/client'; // React's rendering library
 import App from './App'; // Our main App component
